@@ -1,0 +1,566 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={The Second-Moment Exponent of the Number of Nash Equilibria in Random Bimatrix Games Is Attained at a Symmetric Point},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\AtBeginEnvironment{tabularx}{\renewcommand{\baselinestretch}{1}\selectfont}
+\AtBeginEnvironment{tabular}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\providecommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\labelitemi}{$\bullet$}
+\setlist{leftmargin=1.6em,topsep=4pt,itemsep=2pt,parsep=0pt}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\newcommand{\tagline}[1]{\par\noindent{\small\textbf{#1}}\par\nobreak\smallskip}
+\newcommand{\lead}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ac}{\operatorname{ac}}
+\newcommand{\Fc}{\mathcal F}
+\newcommand{\Ic}{\mathcal I}
+\newcommand{\Pc}{\mathcal P}
+\newcommand{\Oc}{\mathcal O}
+\newcommand{\Sc}{\mathcal S}
+\newcommand{\Rc}{\mathcal R}
+\newcommand{\bsym}{\beta_2^{\rm sym}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtheorem{prop}{Proposition}
+\newtheorem{thm}[prop]{Theorem}
+\newtheorem{lemma}[prop]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[prop]{Remark}
+
+\title{The Second-Moment Exponent of the Number of Nash Equilibria\\ in Random Bimatrix Games Is Attained at a Symmetric Point}
+\author{Tohid Atashbar\thanks{The views expressed in this note are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 15 December 2026}
+
+\begin{document}
+\lefthyphenmin=2 \righthyphenmin=3
+\maketitle
+
+\begin{abstract}
+\noindent
+Let $N_n$ be the number of Nash equilibria, mixed ones included, of an $n\times n$ bimatrix game with independent standard normal payoffs. An earlier paper by the author shows that $\beta_2=\lim\frac1n\log\mathbb E N_n^2$ exists and equals the supremum of an explicit function $\Fc_\alpha(x,y)$ of the support fraction $\alpha$ and the two overlap fractions $x,y$ (its Theorem~14), and conjectures that $\beta_2$ equals $\bsym$, the value of a symmetric tilt problem (its Conjecture~4). Taking that Theorem~14 as given, this note proves the conjecture: $\beta_2=\bsym$, and the supremum is attained at a point with $x=y$. The proof bounds the two-overlap problem by its diagonal through an increasing-differences argument, removes the two entropy variables by a Gibbs step, and locates a maximiser of the remaining two-variable function in a small rectangle by interval arithmetic; at that maximiser the upper bound is a value of the symmetric tilt problem. A second result is local: on a cube of half-width $2.5\times10^{-6}$ around the known numerical maximiser, $\Fc$ is strictly concave and has exactly one stationary point, which is symmetric. The note does not prove that the global maximiser is unique. The computer-assisted steps use outward-rounded interval arithmetic in named programs; they are not formal proofs. The note has not yet been peer reviewed.
+\end{abstract}
+
+\section{The question and the results}\label{sec:q}
+
+Let $N_n$ be the number of Nash equilibria, mixed ones included, of an $n\times n$ bimatrix game whose $2n^2$ payoffs are independent standard normal. McLennan and Berg (2005) showed that $\mathbb EN_n=e^{\beta n+o(n)}$ with $\beta=0.2816443\ldots$. Atashbar (2026, Theorem~14) shows that the second-moment exponent $\beta_2=\lim_n\frac1n\log\mathbb EN_n^2$ exists and that
+\begin{equation}\label{eq:beta2}
+\beta_2=\sup_{0<\alpha<1}\ \sup_{(x,y)\in\Sc_\alpha}\Fc_\alpha(x,y)=\sup_{0<\alpha<1}\ \sup_{(x,y)\in\operatorname{int}\Sc_\alpha}\Fc_\alpha(x,y),\qquad \Sc_\alpha=I_\alpha^2,\quad I_\alpha=[\max(0,2\alpha-1),\alpha].
+\end{equation}
+Here $\alpha$ is the support fraction of the two equilibria of a pair, $x$ the fraction of shared rows and $y$ the fraction of shared columns. The function $\Fc_\alpha$ is recalled in Section~\ref{sec:obj}; it is symmetric, $\Fc_\alpha(x,y)=\Fc_\alpha(y,x)$. In Section~3.3 of the same paper a symmetric tilt problem is defined; its value $\bsym$ is a lower bound for $\beta_2$; the certified bound $\bsym\ge0.5715780$ is proved there in Section~3.3 and gives Theorem~1 there, $\beta_2\ge0.5715780$. Conjecture~4 of that paper states that $\beta_2=\bsym$. Floating-point searches reported there end at $\alpha=0.3275115$, $x=y=0.1312141$, with value $0.5715780082746$; these searches are not certified. The earlier paper also reports that this value agrees to ten digits with the replica-symmetric prediction for two replicas, which it evaluates in the formulation of Berg (2000); that computation is heuristic, and its saddle point is symmetric under exchange of the two replicas. The present note proves that the true supremum is attained at a symmetric point.
+
+\begin{thm}[Global]\label{thm:global}
+Take Theorem~14 of Atashbar (2026) as given. Then $\beta_2=\bsym$, so Conjecture~4 of Atashbar (2026) holds. Moreover the supremum in \eqref{eq:beta2} is attained at a point $(\alpha,x,x)$ with $0<x<\alpha<\frac12$, and the same value is attained in the symmetric tilt problem.
+\end{thm}
+
+Write $\Fc(\alpha,x,y)=\Fc_\alpha(x,y)$, $X_c=(0.3275115,\,0.1312141,\,0.1312141)$ and
+\[
+C=\{(\alpha,x,y):|\alpha-0.3275115|\le h,\ |x-0.1312141|\le h,\ |y-0.1312141|\le h\},\qquad h=2.5\times10^{-6}.
+\]
+
+\begin{thm}[Local]\label{thm:local}
+On $C$, $\Fc$ coincides with a function that is twice continuously differentiable on a neighbourhood of $C$, and $\nabla^2\Fc\preceq-1.4587\,I$ on $C$. $\Fc$ has exactly one stationary point in $C$. It lies in the interior of $C$, it is the unique maximiser of $\Fc$ over $C$, and its two overlap coordinates are equal.
+\end{thm}
+
+Theorem~\ref{thm:global} is an equality of values. It is proved given Theorem~14 of Atashbar (2026), which is not reproved here. It does not say that the maximiser in \eqref{eq:beta2} is unique: the proof places a global maximiser of a reduced two-variable function in the rectangle $\Rc=[0.280,0.288]\times[0.764,0.772]$ of correlations and thresholds, and it does not exclude several maximisers there. Theorem~\ref{thm:local} says that within $1.4\times10^{-6}$ of the floating-point maximiser there is a true local maximiser of $\Fc$, strict and symmetric, and that it is the only stationary point in $C$. The inner optima of the points of $C$ fill only the small box $(0.283,0.285)\times(0.7677,0.7682)$ of $\Rc$, so the two theorems together do not give uniqueness either (Section~\ref{sec:fit}).
+
+\section{The objective and the common lemmas}\label{sec:obj}
+
+\lead{The function.} Let $\Phi,\varphi$ be the standard normal distribution function and density, and $\Phi_2(t,t;\rho)$ the probability that two standard normal variables with correlation $\rho$ are both at most $t$. For $0\le\rho<1$ and $t\in\R$ put $b=\sqrt{(1-\rho)/(1+\rho)}$, $P=\Phi_2(t,t;\rho)$, $w=1-2\alpha+x$ and
+\[
+G(\rho,t)=G_{\alpha,x}(\rho,t)=-\alpha t^2+x\Big[-\tfrac12\log(1-\rho^2)+\tfrac{\rho t^2}{1+\rho}\Big]+2(\alpha-x)\log\Phi(bt)+w\log P .
+\]
+Let $c(\alpha,x)=-[x\log x+2(\alpha-x)\log(\alpha-x)+w\log w]$ (with $0\log0=0$), the exponential rate of the number of ordered pairs of $\alpha n$-sets with $xn$ common elements. In Atashbar (2026, Section~3.4),
+\[
+\Fc_\alpha(x,y)=c(\alpha,x)+c(\alpha,y)+\mathcal Q_\alpha(x,y)+\mathcal Q_\alpha(y,x),
+\]
+where $\mathcal Q_\alpha(x,y)+2\alpha\log2$ is the supremum over $\varpi\in\Oc^+\subset[0,\infty)^5$ and $t=(t_1,t_2)\in\R^2$ of $G^{\alpha,x}(\bar\rho(\varpi),t)-\frac\alpha2|t|^2-\Ic_{\alpha,y}(\varpi)$. Here $\varpi$ collects five normalised sums: of $|g_jh_j|$, $g_j^2$ and $h_j^2$ over shared columns, and of $g_j^2$ and $h_j^2$ over unshared columns, where $g,h$ are the Gaussian vectors that represent the two directions; $\bar\rho(\varpi)=\varpi_1/\sqrt{N_1N_2}$ with $N_1=\varpi_2+\varpi_4$, $N_2=\varpi_3+\varpi_5$ is their inner product; $\Oc$ is the cone $\varpi_1\le\sqrt{\varpi_2\varpi_3}$ and $\Oc^+$ its part with $N_1,N_2>0$ and $\bar\rho<1$; $\Ic_{\alpha,y}$ is the Legendre transform of the cumulant function $\Pc_{\alpha,y}=y\Pc_\cap(\vartheta_1,\vartheta_2,\vartheta_3)+(\alpha-y)[\Pc_\chi(\vartheta_4)+\Pc_\chi(\vartheta_5)]$ on its open domain $\mathcal U$; and $G^{\alpha,x}(\rho,(t,t))-\alpha t^2=G(\rho,t)$. We use the notation of that paper without repeating more of it.
+
+For $s\ge0$ with $s(1-\rho)<1$ put $q=1+s\rho$, $z=s/q\in[0,1)$, $\ac(z)=\arccos(-z)/\sqrt{1-z^2}$, $L(z)=\log\big(\frac2\pi\ac(z)\big)$ and
+\[
+J(\rho,s)=J_{\alpha,y}(\rho,s)=\alpha\log q-yL(z).
+\]
+The map $s\mapsto z$ is an increasing bijection of $[0,1/(1-\rho))$ onto $[0,1)$, with inverse $s=z/(1-z\rho)$, $q=1/(1-z\rho)$ and $ds/dz=q^2>0$. Since $\ac(z)=(\frac\pi2+\arcsin z)/\sqrt{1-z^2}$, $L$ is increasing on $[0,1)$, $L(0)=0$, and $L(z)\to\infty$ as $z\to1$. Let $\Lambda(\rho)=\Lambda_{\alpha,y}(\rho)=\inf\{\Ic_{\alpha,y}(\varpi):\varpi\in\Oc^+,\ \bar\rho(\varpi)=\rho\}$ (the infimum of the empty set is $+\infty$) and $J_+(\alpha,y,\rho)=\sup_{0\le s<1/(1-\rho)}J_{\alpha,y}(\rho,s)$. Since $J(\rho,0)=0$ and $J\le-\alpha\log(1-\rho)$, $J_+$ is finite and nonnegative.
+
+\begin{lemma}[Reduction]\label{lem:red}
+For $(x,y)\in\Sc_\alpha$, $\mathcal Q_\alpha(x,y)=-2\alpha\log2+R(\alpha,x,y)$ with $R(\alpha,x,y)=\sup_{0\le\rho<1,\ t\in\R}\,[G(\rho,t)-\Lambda_{\alpha,y}(\rho)]$. Hence $\Fc(\alpha,x,y)=c(\alpha,x)+c(\alpha,y)-4\alpha\log2+R(\alpha,x,y)+R(\alpha,y,x)$.
+\end{lemma}
+
+\begin{proof}
+The first term depends on $\varpi$ only through $\bar\rho(\varpi)$, so the supremum over $\varpi$ with $\bar\rho(\varpi)=\rho$ fixed gives $-\Lambda(\rho)$. It remains to show that for fixed $\rho$ the supremum over $t\in\R^2$ of $g(t)=G^{\alpha,x}(\rho,t)-\frac\alpha2|t|^2$ is attained at $t_1=t_2$. The term $x\log L$ is quadratic in $t$, with Hessian $x(I-\Sigma^{-1})$, where $\Sigma$ has unit diagonal and off-diagonal $\rho$; its eigenvalues are $x\rho/(1+\rho)$ along $(1,1)$ and $-x\rho/(1-\rho)$ along $(1,-1)$. The terms $\log\Phi(\hat t_i)$ and $\log\Phi_2(t_1,t_2;\rho)$ are concave in $t$, since $\Phi$ is log-concave and $(t_1,t_2)\mapsto\Phi_2(t_1,t_2;\rho)=\int\varphi_\Sigma(t-w)\mathbf 1\{w\ge0\}\,dw$ is log-concave on $\R^2$ for every $\rho\in(-1,1)$, by the Pr\'ekopa--Leindler theorem (Pr\'ekopa, 1973: the convolution of log-concave functions is log-concave), and their coefficients $\alpha-x$ and $1-2\alpha+x$ are nonnegative on $\Sc_\alpha$. So $\nabla^2g\preceq-(\alpha-x\rho/(1+\rho))I\preceq-\frac\alpha2I$, and $g$ is strictly concave and tends to $-\infty$. It is invariant under $t_1\leftrightarrow t_2$, so its unique maximiser has $t_1=t_2$.
+\end{proof}
+
+\begin{lemma}[Concavity in $t$]\label{lem:t}
+Let $\max(0,2\alpha-1)\le x\le\alpha$. Then $\partial_t^2G(\rho,t)\le-(2\alpha-x)\le-\alpha$ for all $\rho\in[0,1)$, $t\in\R$. Hence $\sup_tG(\rho,t)\le G(\rho,t_0)+\partial_tG(\rho,t_0)^2/(2\alpha)$ for every $t_0$. The maximiser $t^*(\rho)$ of $G(\rho,\cdot)$ exists, is unique and satisfies $t^*(\rho)\ge0$, so $G^*(\alpha,x,\rho):=\max_{t\in\R}G(\rho,t)=\max_{t\ge0}G(\rho,t)$.
+\end{lemma}
+
+\begin{proof}
+$t\mapsto\log\Phi(bt)$ and $t\mapsto\log P$ are concave (the second is the restriction of a log-concave function to a line), their coefficients are nonnegative, and the quadratic part has second derivative $-2\alpha+2x\rho/(1+\rho)\le-2\alpha+x$. The quadratic part is at most $-\frac\alpha2t^2$ plus a constant and the logarithms are nonpositive, so $G\to-\infty$ as $|t|\to\infty$ and the maximiser exists and is unique. Differentiating $P=\mathbb P(U_1\le t,U_2\le t)$ along $t_1=t_2=t$, and using that $U_2$ given $U_1=t$ is $N(\rho t,1-\rho^2)$, $\partial_tP=2\varphi(t)\Phi(bt)$, so $\partial_tG(\rho,0)=2(\alpha-x)b\varphi(0)/\Phi(0)+w\cdot2\varphi(0)\Phi(0)/P\ge0$. A concave function with nonnegative derivative at $0$ is nondecreasing on $(-\infty,0]$, so $t^*\ge0$.
+\end{proof}
+
+\begin{lemma}[The correlation rate]\label{lem:lam}
+Fix $\rho\in[0,1)$ and $0\le y\le\alpha$. (a) $\Lambda(\rho)\ge0$. (b) $\Lambda(\rho)\ge J(\rho,s)$ for every $s\ge0$ with $s(1-\rho)<1$; hence $\Lambda(\rho)\ge J_+(\alpha,y,\rho)$. (c) $s\mapsto J(\rho,s)$ is concave. (d) If $y>0$ and $s\mapsto J(\rho,s)$ has a stationary point $s^*$ with $0<s^*<1/(1-\rho)$, then $\Lambda(\rho)=J(\rho,s^*)=J_+(\alpha,y,\rho)$. More precisely, $\vartheta^*=s^*\ell$ with $\ell=(1,-\frac\rho2,-\frac\rho2,-\frac\rho2,-\frac\rho2)$ lies in $\operatorname{int}\mathcal U$, and $\varpi^*=\nabla\Pc_{\alpha,y}(\vartheta^*)$ lies in $\Oc^+$, with $\bar\rho(\varpi^*)=\rho$ and $\Ic_{\alpha,y}(\varpi^*)=\langle\vartheta^*,\varpi^*\rangle-\Pc_{\alpha,y}(\vartheta^*)=J(\rho,s^*)$.
+\end{lemma}
+
+\begin{proof}
+(a) holds because $\Ic\ge0$. For $s\ge0$ and $c>0$ let $\vartheta_c=(s,-\frac{s\rho c}2,-\frac{s\rho}{2c},-\frac{s\rho c}2,-\frac{s\rho}{2c})$, the tilt of $\varpi_1-\frac\rho2(cN_1+N_2/c)$. If $\bar\rho(\varpi)=\rho$, choose $c=\sqrt{N_2/N_1}$; then $\langle\vartheta_c,\varpi\rangle=s(\varpi_1-\rho\sqrt{N_1N_2})=0$, so the zero pairing gives $\Ic(\varpi)\ge-\Pc_{\alpha,y}(\vartheta_c)$. With $m_1=1+s\rho c$ and $m_2=1+s\rho/c$, the closed form of Atashbar (2026, Remark~21) gives
+\[
+-\Pc_{\alpha,y}(\vartheta_c)=\tfrac\alpha2\log(m_1m_2)-y\log\big(\tfrac2\pi\ac(s/\sqrt{m_1m_2})\big).
+\]
+Since $m_1m_2=1+s\rho(c+1/c)+s^2\rho^2\ge q^2$ and $\ac$ is increasing, this is at least its value at $c=1$, which is $J(\rho,s)$; the condition $s<\sqrt{m_1m_2}$ for $\vartheta_c$ to lie in the domain follows from $s(1-\rho)<1$. This proves (b). With $\ell$ as in the statement, $J(\rho,s)=-\Pc_{\alpha,y}(s\ell)$, which gives (c) because $\Pc_{\alpha,y}$ is convex. For (d) note that $s^*\ell$ lies in the interior of $\mathcal U$, since $s^*/q<1$ by $s^*(1-\rho)<1$, so $\Pc_{\alpha,y}$ is differentiable there. Let $\varpi^*=\nabla\Pc_{\alpha,y}(s^*\ell)$, the vector of means of the sums under the tilted law. By the Cauchy--Schwarz inequality under that law, $\varpi^*_1\le\sqrt{\varpi^*_2\varpi^*_3}$, so $\varpi^*\in\Oc$; and $\varpi^*_2,\varpi^*_3>0$ when $y>0$. By the gradient inequality for the convex function $\Pc_{\alpha,y}$ (the Fenchel equality), $\Ic(\varpi^*)=s^*\ell(\varpi^*)-\Pc_{\alpha,y}(s^*\ell)$, where $\ell(\varpi)=\langle\ell,\varpi\rangle$, and $\ell(\varpi^*)=\frac{d}{ds}\Pc_{\alpha,y}(s\ell)|_{s^*}=-\partial_sJ(\rho,s^*)=0$. The tilt is symmetric in the two supports, so $\varpi^*_2=\varpi^*_3$ and $\varpi^*_4=\varpi^*_5$, hence $N_1=N_2$ and $\bar\rho(\varpi^*)=\varpi^*_1/N_1=\rho<1$, so $\varpi^*\in\Oc^+$. So $\Lambda(\rho)\le\Ic(\varpi^*)=J(\rho,s^*)$, and (b) gives equality; by (c) the stationary point is a maximiser, so $J(\rho,s^*)=J_+$.
+\end{proof}
+
+The last common lemma links the symmetric tilt problem to these objects. In Atashbar (2026, Section~3.3) a point of that problem is $(\alpha,x,t,\theta,\kappa,\omega)$ with $0<x<\alpha<\frac12$, $t>0$, $\kappa>-1$, $\omega>0$ and $(1+\kappa)^2-\theta^2>0$ (we write the symmetric case $\kappa_1=\kappa_2=\kappa$, $\omega_1=\omega_2=\omega$). Its objective is $2c(\alpha,x)+2[-2\alpha\log2+G_{\alpha,x}(\rho^*,t)-\gamma]$, where $\rho^*$ is the limiting correlation and $\gamma$ the limiting relative entropy rate under the tilted law, and $\bsym$ is the supremum of the objective.
+
+\begin{lemma}[Symmetric tilts]\label{lem:tilt}
+(a) Every point of the symmetric tilt problem has objective at most $\Fc_\alpha(x,x)$; hence $\bsym\le\beta_2$. (b) Let $0<x<\alpha<\frac12$, $t>0$, $\rho\in[0,1)$, and let $s^*\in(0,1/(1-\rho))$ be a stationary point of $s\mapsto J_{\alpha,x}(\rho,s)$. Then $(\alpha,x,t,\theta,\kappa,\omega)=(\alpha,x,t,s^*,s^*\rho,1+s^*\rho)$ is a point of the symmetric tilt problem, and its objective equals $2[c(\alpha,x)-2\alpha\log2+G_{\alpha,x}(\rho,t)-J_{\alpha,x}(\rho,s^*)]$.
+\end{lemma}
+
+\begin{proof}
+(a) The tilted law of the paper has, on a shared column, density proportional to $\exp(\theta|gh|-\kappa g^2/2-\kappa h^2/2)$ and, on an unshared column, variance $1/\omega$. This is the exponential tilt with parameter $\vartheta=(\theta,-\frac\kappa2,-\frac\kappa2,\frac{1-\omega}2,\frac{1-\omega}2)$, which lies in $\operatorname{int}\mathcal U$ because $\kappa>-1$, $\omega>0$ and $|\theta|<1+\kappa$; the normaliser $\Xi$ of the paper is $\Pc_\cap$ at this parameter (Atashbar, 2026, Remark~21), with column overlap $x$. The mean vector $\varpi^*=\nabla\Pc_{\alpha,x}(\vartheta)$ satisfies $\rho^*=\bar\rho(\varpi^*)$, and $\gamma=x[\theta M-\kappa Q_1/2-\kappa Q_2/2-\Xi]+2(\alpha-x)\mathrm{kl}(\omega)$ in the paper's notation is $\langle\vartheta,\varpi^*\rangle-\Pc_{\alpha,x}(\vartheta)$, since $\mathrm{kl}(\omega)=\frac{1-\omega}{2\omega}+\frac12\log\omega=\frac{1-\omega}2\cdot\frac1\omega-\Pc_\chi(\frac{1-\omega}2)$. By the Fenchel equality this is $\Ic_{\alpha,x}(\varpi^*)$. Moreover $\varpi^*\in\Oc^+$: Cauchy--Schwarz gives $\varpi^*_1\le\sqrt{\varpi^*_2\varpi^*_3}=\varpi^*_2$, and $\varpi^*_4=(\alpha-x)/\omega>0$, so $\bar\rho(\varpi^*)=\varpi^*_1/(\varpi^*_2+\varpi^*_4)<1$. Taking $\varpi=\varpi^*$ and $t_1=t_2=t$ in the definition of $\mathcal Q_\alpha(x,x)$ gives $\mathcal Q_\alpha(x,x)\ge-2\alpha\log2+G_{\alpha,x}(\rho^*,t)-\gamma$, and $(x,x)\in\Sc_\alpha$ because $0<x<\alpha<\frac12$. So the objective is at most $\Fc_\alpha(x,x)\le\beta_2$.
+
+(b) The constraints hold: $\kappa=s^*\rho\ge0>-1$, $\omega>0$, and $(1+s^*\rho)^2-s^{*2}>0$ because $s^*<1+s^*\rho$, which is $s^*(1-\rho)<1$. The parameter of (a) is then $\vartheta=s^*\ell$. By Lemma~\ref{lem:lam}(d) with $y=x$, $\rho^*=\bar\rho(\varpi^*)=\rho$ and $\gamma=\Ic_{\alpha,x}(\varpi^*)=J_{\alpha,x}(\rho,s^*)$.
+\end{proof}
+
+\begin{remark}\label{rem:T}
+At the point of Lemma~\ref{lem:tilt}(b) the strict inequalities defining the set $\mathcal T(t_0)$ of Atashbar (2026, Section~3.2) also hold for some $t_0>0$, so the lower-bound argument of that paper applies to it directly. Indeed the tilted law of $(|g|,|h|)$ on a shared column has a positive density, so Cauchy--Schwarz is strict, $\varpi^*_1<\varpi^*_2$; with $v^*=\varpi^*_2/(\varpi^*_2+\varpi^*_4)\in(0,1)$ this gives $\rho^*<v^*$, hence $\zeta^{*2}=v^*-\rho^{*2}>v^*(1-v^*)>0$ and $\varsigma^{*2}=1-v^*>0$, and $t_0=\frac12\min\{\zeta^*,\varsigma^*,t,1/t,1-\rho^*\}$ works. This remark is not needed for Theorem~\ref{thm:global}, because Lemma~\ref{lem:tilt}(a) already gives $\bsym\le\beta_2$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:global}}\label{sec:global}
+
+Throughout this section $\alpha\in(0,1)$ is fixed until the Gibbs step, and $x,y\in I_\alpha$.
+
+\subsection{A common-domain upper bound}
+
+By Lemma~\ref{lem:lam}(b), $G(\rho,t)-\Lambda_{\alpha,y}(\rho)\le G(\rho,t)-J_+(\alpha,y,\rho)$ for all $\rho\in[0,1)$ and $t$ (where $\Lambda=+\infty$ the left side is $-\infty$). With Lemmas~\ref{lem:red} and~\ref{lem:t},
+\begin{equation}\label{eq:Rplus}
+R(\alpha,x,y)\le R_+(\alpha,x,y):=\sup_{0\le\rho<1}\big[G^*(\alpha,x,\rho)-J_+(\alpha,y,\rho)\big].
+\end{equation}
+The correlation ranges over the same set $[0,1)$ for every $x$ and $y$, and $G^*$ and $J_+$ are finite at every $\rho$. This is what makes the rearrangement below possible.
+
+\subsection{Uncrossing the overlaps}
+
+We show that $G^*$ has strictly increasing differences in $(x,\rho)$ and $J_+$ has decreasing differences in $(y,\rho)$. The following quantities depend on $(\rho,t)$ only. Put
+\[
+B=\frac{b\varphi(bt)}{\Phi(bt)},\quad A=\partial_t\log P=\frac{2\varphi(t)\Phi(bt)}P,\quad T=\frac t{1+\rho},\quad K=\frac\rho{1-\rho^2}+T^2,\quad \mu=tb^2+B,
+\]
+and let $\chi=\partial_xG=-\frac12\log(1-\rho^2)+\frac{\rho t^2}{1+\rho}-2\log\Phi(bt)+\log P$; since $G$ is affine in $(\alpha,x)$, $\chi$ does not depend on $(\alpha,x)$. For $t\ge0$ and $\rho\in[0,1)$ all of $B,A,T,K,\mu$ are nonnegative, and $B,A>0$.
+
+\lead{Elementary derivatives.} (i) $\log b=\frac12\log(1-\rho)-\frac12\log(1+\rho)$ gives $\partial_\rho b=-b/(1-\rho^2)$. (ii) With $r(u)=\varphi(u)/\Phi(u)$ one has $r'(u)=-r(u)(u+r(u))$, and $B=b\,r(bt)$. Hence $\partial_tB=b^2r'(bt)=-B(tb^2+B)=-B\mu$, and
+\[
+\partial_\rho B=\partial_\rho b\,[r(bt)+bt\,r'(bt)]=-\frac{b\,r(bt)}{1-\rho^2}\big[1-bt(bt+r(bt))\big]=-\frac{B(1-t\mu)}{1-\rho^2}.
+\]
+(iii) Plackett's identity $\partial_\rho P=e^{-t^2/(1+\rho)}/(2\pi\sqrt{1-\rho^2})$ and $\varphi(bt)\varphi(t)=e^{-t^2/(1+\rho)}/(2\pi)$ (because $1+b^2=2/(1+\rho)$) give
+\[
+BA=\frac{2b\,\varphi(bt)\varphi(t)}P=\frac{2b\,e^{-t^2/(1+\rho)}}{2\pi P},\qquad\text{so}\qquad \partial_\rho\log P=\frac{BA}{2(1-\rho)},
+\]
+since $b/(1-\rho)=1/\sqrt{1-\rho^2}$. (iv) From $\log A=\log2+\log\varphi(t)+\log\Phi(bt)-\log P$, $\partial_tA=A(-t+B-A)=-A(t-B+A)$. Since $\log P$ is concave in $t$ (Lemma~\ref{lem:t}), $\partial_tA\le0$, that is, $t-B+A\ge0$. (v) By (iii), (ii) and (iv),
+\[
+\partial_\rho A=\partial_t\frac{BA}{2(1-\rho)}=\frac{-B\mu A-BA(t-B+A)}{2(1-\rho)}=-\frac{BA(2T+A)}{2(1-\rho)},
+\]
+because $\mu+t-B=t(1+b^2)=2T$.
+
+\lead{Derivatives of $\chi$.} By (i) and (iii), $\partial_\rho\log\Phi(bt)=r(bt)\,t\,\partial_\rho b=-tB/(1-\rho^2)$, so
+\[
+\chi_\rho=\frac\rho{1-\rho^2}+T^2+\frac{2tB}{1-\rho^2}+\frac{BA}{2(1-\rho)}=K+\frac{B(4T+A)}{2(1-\rho)},\qquad
+\chi_t=2\rho T-2B+A .
+\]
+
+\lead{Derivatives of $G$.} $G_t=-2\alpha t+2x\rho T+2(\alpha-x)B+wA$, so
+\[
+G_{tt}=-2\alpha+\frac{2x\rho}{1+\rho}+2(\alpha-x)\partial_tB+w\,\partial_tA,\qquad
+G_{t\rho}=\frac{2xT}{1+\rho}+2(\alpha-x)\partial_\rho B+w\,\partial_\rho A .
+\]
+Both are affine in $(\alpha,x)$, and so is
+\[
+\Delta=\chi_\rho\,(-G_{tt})+\chi_t\,G_{t\rho}.
+\]
+
+\begin{lemma}\label{lem:Delta}
+For every $t\ge0$ and $\rho\in[0,1)$, $\Delta>0$ at every $(\alpha,x)$ of the triangle $\{0\le\alpha\le1,\ \max(0,2\alpha-1)\le x\le\alpha\}$.
+\end{lemma}
+
+\begin{proof}
+The triangle is the convex hull of $(0,0)$, $(\frac12,0)$ and $(1,1)$, and $\Delta$ is affine in $(\alpha,x)$, so it suffices to show $\Delta>0$ at the three vertices.
+
+\emph{Vertex $(0,0)$.} Here $w=1$, $G_{tt}=\partial_tA=-A(t-B+A)$ and $G_{t\rho}=\partial_\rho A$. So
+\[
+\begin{aligned}\frac\Delta A&=\chi_\rho(t-B+A)-\chi_t\frac{B(2T+A)}{2(1-\rho)}\\&=K(t-B+A)+\frac B{2(1-\rho)}\Big[(4T+A)(t-B+A)-(2\rho T-2B+A)(2T+A)\Big].\end{aligned}
+\]
+Expanding, the bracket equals $4Tt-4\rho T^2+2(1-\rho)TA+tA+BA$. With $t=(1+\rho)T$ this is $4T^2+BA+(3-\rho)TA$. So
+\[
+\frac\Delta A=K(t-B+A)+\frac B{2(1-\rho)}\big[4T^2+BA+(3-\rho)TA\big]\ge\frac{B^2A}{2(1-\rho)}>0,
+\]
+using $K\ge0$ and $t-B+A\ge0$ from (iv). As $A>0$, $\Delta>0$.
+
+\emph{Vertex $(1,1)$.} Here $w=0$ and $\alpha-x=0$, so $G=-t^2/(1+\rho)-\frac12\log(1-\rho^2)$, $G_{tt}=-2/(1+\rho)$ and $G_{t\rho}=2t/(1+\rho)^2=2T/(1+\rho)$. So $\Delta=\frac2{1+\rho}(\chi_\rho+T\chi_t)$ and
+\[
+\chi_\rho+T\chi_t=\frac\rho{1-\rho^2}+(1+2\rho)T^2+2tB\Big(\frac1{1-\rho^2}-\frac1{1+\rho}\Big)+\frac{BA}{2(1-\rho)}+TA .
+\]
+The bracket equals $\rho/(1-\rho^2)\ge0$, every term is nonnegative and $BA/(2(1-\rho))>0$. So $\Delta>0$.
+
+\emph{Vertex $(\frac12,0)$.} Here $w=0$ and $\alpha-x=\frac12$, so $G=-t^2/2+\log\Phi(bt)$, $G_t=-t+B$, $G_{tt}=-1+\partial_tB=-(1+B\mu)$ and $G_{t\rho}=\partial_\rho B=-B(1-t\mu)/(1-\rho^2)$. Writing $\chi_\rho=K+\frac B{1-\rho^2}\big[2t+\frac{(1+\rho)A}2\big]$,
+\[
+\begin{aligned}\Delta&=\chi_\rho(1+B\mu)-\chi_t\frac{B(1-t\mu)}{1-\rho^2}=K(1+B\mu)+\frac B{1-\rho^2}\,E,\\ E&=\Big[2t+\frac{(1+\rho)A}2\Big](1+B\mu)-\chi_t(1-t\mu).\end{aligned}
+\]
+Expanding $E$ with $\chi_t=2\rho T-2B+A$: the terms without $\mu$ are $2t+\frac{(1+\rho)A}2-2\rho T+2B-A=2T+2B-\frac{(1-\rho)A}2$ (because $2t-2\rho T=2T$); the terms $2tB\mu$ and $-2Bt\mu$ cancel; the remaining terms are $\mu\big[\frac{(1+\rho)AB}2+t(2\rho T+A)\big]$. So
+\[
+E=2T+2B-\frac{(1-\rho)A}2+\mu\Big[\frac{(1+\rho)AB}2+t(2\rho T+A)\Big].
+\]
+We bound $A$. Let $(U_1,U_2)$ be standard normal with correlation $\rho\ge0$. Then $P=\Phi(t)\,\mathbb P(U_2\le t\mid U_1\le t)$ and $\Phi(bt)=\mathbb P(U_2\le t\mid U_1=t)$. The function $u\mapsto\mathbb P(U_2\le t\mid U_1=u)=\Phi((t-\rho u)/\sqrt{1-\rho^2})$ is nonincreasing, so its average over $\{U_1\le t\}$ is at least its value at $u=t$: $P\ge\Phi(t)\Phi(bt)$, that is, $A\le2\varphi(t)/\Phi(t)$. Since $r$ is decreasing (as $r'=-r(u+r)<0$ for $u\ge0$) and $0\le bt\le t$, $2\varphi(t)/\Phi(t)=2r(t)\le2r(bt)=2B/b$. As $(1-\rho)/b=\sqrt{1-\rho^2}\le1$,
+\[
+2B-\frac{(1-\rho)A}2\ge2B-\frac{(1-\rho)B}b=B\big(2-\sqrt{1-\rho^2}\big)\ge B>0 .
+\]
+The $\mu$-term is nonnegative because $\mu>0$ and all its factors are nonnegative. So $E\ge2T+B>0$, and $\Delta\ge K(1+B\mu)+BE/(1-\rho^2)>0$.
+\end{proof}
+
+\begin{lemma}[Increasing differences of $G^*$]\label{lem:IDG}
+For $x<x'$ in $I_\alpha$ and $0\le\rho<\rho'<1$,
+\[
+G^*(\alpha,x',\rho')-G^*(\alpha,x,\rho')>G^*(\alpha,x',\rho)-G^*(\alpha,x,\rho).
+\]
+\end{lemma}
+
+\begin{proof}
+$G$ is real-analytic in $(x,\rho,t)\in\R\times(-1,1)\times\R$. At every $(x,\rho)\in I_\alpha\times[0,1)$ the maximiser $t^*=t^*(x,\rho)\ge0$ of Lemma~\ref{lem:t} solves $G_t=0$ with $G_{tt}\le-\alpha<0$. By the implicit function theorem $t^*$ is continuously differentiable on $I_\alpha\times[0,1)$ (one-sided at the ends), with $\partial_\rho t^*=G_{t\rho}/(-G_{tt})$. Since $G_t(x,\rho,t^*)=0$, $\partial_xG^*=\chi(\rho,t^*)$, and
+\[
+\partial_\rho\partial_xG^*=\chi_\rho+\chi_t\,\partial_\rho t^*=\frac{\chi_\rho(-G_{tt})+\chi_tG_{t\rho}}{-G_{tt}}=\frac{\Delta}{-G_{tt}},
+\]
+evaluated at $(\rho,t^*)$. By Lemma~\ref{lem:Delta}, applied at $t=t^*\ge0$, this is positive and continuous on $I_\alpha\times[0,1)$. The left side minus the right side of the claim is $\int_x^{x'}\!\int_\rho^{\rho'}\partial_\rho\partial_xG^*\,d\rho\,dx>0$.
+\end{proof}
+
+\begin{lemma}[Decreasing differences of $J_+$]\label{lem:IDJ}
+For $0\le y<y'\le\alpha$ and $0\le\rho<\rho'<1$,
+\[
+J_+(\alpha,y',\rho')+J_+(\alpha,y,\rho)\le J_+(\alpha,y',\rho)+J_+(\alpha,y,\rho').
+\]
+\end{lemma}
+
+\begin{proof}
+In the variable $z$, $J_+(\alpha,y,\rho)=\sup_{0\le z<1}k(y,\rho,z)$ with $k(y,\rho,z)=a(\rho,z)-yL(z)$ and $a(\rho,z)=-\alpha\log(1-z\rho)$. The function $a$ has strictly increasing differences in $(z,\rho)$ on $[0,1)^2$, because $\partial_z\partial_\rho a=\alpha/(1-z\rho)^2>0$. Let $z_1,z_2\in[0,1)$ be arbitrary. If $z_1\ge z_2$, then
+\[
+k(y',\rho',z_1)+k(y,\rho,z_2)-k(y',\rho,z_2)-k(y,\rho',z_1)=-(y'-y)\big(L(z_1)-L(z_2)\big)\le0,
+\]
+because the $a$-terms cancel and $L$ is increasing. If $z_1<z_2$, then
+\[
+k(y',\rho',z_1)+k(y,\rho,z_2)-k(y',\rho,z_1)-k(y,\rho',z_2)=\big[a(\rho',z_1)-a(\rho,z_1)\big]-\big[a(\rho',z_2)-a(\rho,z_2)\big]\le0,
+\]
+because the $L$-terms cancel and $a$ has increasing differences. In both cases $k(y',\rho',z_1)+k(y,\rho,z_2)\le J_+(\alpha,y',\rho)+J_+(\alpha,y,\rho')$. Taking the supremum over $z_1$ and $z_2$ proves the claim.
+\end{proof}
+
+\begin{remark}
+The argument above replaces the usual route through monotone selection (Topkis, 1978; Milgrom and Shannon, 1994) and the envelope formula. That route gives the same conclusion: for $y>0$ the supremum is attained (as $L(z)\to\infty$), every maximiser at $\rho'$ is at least every maximiser at $\rho$ (if $z>z'$ were maximisers at $\rho<\rho'$, adding the two optimality inequalities would contradict strict increasing differences of $a$), and $\partial_yJ_+=-L(z^*)$ wherever this derivative exists. The proof given needs neither attainment nor differentiability.
+\end{remark}
+
+\begin{prop}[Uncrossing]\label{prop:uncross}
+For $x,y\in I_\alpha$, $R_+(\alpha,x,y)+R_+(\alpha,y,x)\le R_+(\alpha,x,x)+R_+(\alpha,y,y)$.
+\end{prop}
+
+\begin{proof}
+We may assume $x<y$. Write $V(u,u',\rho)=G^*(\alpha,u,\rho)-J_+(\alpha,u',\rho)$, which is finite. Let $\rho_1,\rho_2\in[0,1)$ be arbitrary; we show $V(x,y,\rho_1)+V(y,x,\rho_2)\le R_+(\alpha,x,x)+R_+(\alpha,y,y)$, and the claim follows by taking the supremum over $\rho_1$ and $\rho_2$. If $\rho_1\le\rho_2$, Lemma~\ref{lem:IDJ} (with $y$ in the role of $y'$ and $x$ in the role of $y$) gives $J_+(\alpha,y,\rho_2)+J_+(\alpha,x,\rho_1)\le J_+(\alpha,y,\rho_1)+J_+(\alpha,x,\rho_2)$, so
+\[
+V(x,y,\rho_1)+V(y,x,\rho_2)\le V(x,x,\rho_1)+V(y,y,\rho_2).
+\]
+If $\rho_1>\rho_2$, Lemma~\ref{lem:IDG} gives $G^*(\alpha,x,\rho_1)+G^*(\alpha,y,\rho_2)<G^*(\alpha,x,\rho_2)+G^*(\alpha,y,\rho_1)$, so
+\[
+V(x,y,\rho_1)+V(y,x,\rho_2)\le V(x,x,\rho_2)+V(y,y,\rho_1).
+\]
+In both cases the right side is at most $R_+(\alpha,x,x)+R_+(\alpha,y,y)$ (an element of $(-\infty,+\infty]$; the inequality is pointwise in $\rho_1,\rho_2$, so taking suprema is valid).
+\end{proof}
+
+\subsection{Gibbs elimination on the diagonal}
+
+For $\rho\in[0,1)$, $t\ge0$ and $s\in[0,1/(1-\rho))$, with $q=1+s\rho$ and $z=s/q$, define
+\begin{equation}\label{eq:W}
+W(\rho,t,s)=P+W_1+W_2,\qquad W_1=\frac{e^{-t^2/2}\Phi(bt)}{\sqrt q},\qquad W_2=\frac{e^{-t^2/(1+\rho)}\,e^{L(z)}}{4q\sqrt{1-\rho^2}} .
+\end{equation}
+We also write $W$ as a function of $z\in[0,1)$, using $q=1/(1-z\rho)$, and put $m(\rho,t)=\inf_{0\le z<1}W$.
+
+\begin{lemma}[Gibbs step]\label{lem:gibbs}
+Fix $(\rho,t,s)$. For every $(\alpha,x)$ with $0<\alpha<1$ and $x\in I_\alpha$,
+\[
+c(\alpha,x)-2\alpha\log2+G_{\alpha,x}(\rho,t)-J_{\alpha,x}(\rho,s)\le\log W(\rho,t,s),
+\]
+with equality if and only if $(w,\alpha-x,\alpha-x,x)=(P,\frac12W_1,\frac12W_1,W_2)/W$. These Gibbs masses define a point with $0<x<\alpha<1$ and $x\in I_\alpha$, so the supremum of the left side over $(\alpha,x)$ equals $\log W$.
+\end{lemma}
+
+\begin{proof}
+Let $p=(p_{00},p_{01},p_{10},p_{11})=(w,\alpha-x,\alpha-x,x)$, a probability vector, and let
+\[
+\begin{gathered}\sigma_{00}=\log P,\qquad \sigma_{01}=\sigma_{10}=-\tfrac{t^2}2+\log\Phi(bt)-\log2-\tfrac12\log q,\\
+\sigma_{11}=-\tfrac{t^2}{1+\rho}-\tfrac12\log(1-\rho^2)-2\log2-\log q+L(z).\end{gathered}
+\]
+Then $c(\alpha,x)=-\sum_ip_i\log p_i$, and
+\[
+\textstyle\sum_ip_i\sigma_i=-2\alpha\log2+G_{\alpha,x}(\rho,t)-J_{\alpha,x}(\rho,s).
+\]
+To check this identity, compare coefficients, using $\alpha=p_{11}+\frac12(p_{01}+p_{10})$ and $x=p_{11}$: the constant term is $\log P$ on both sides; the coefficient of $\alpha$ is $\sigma_{01}+\sigma_{10}-2\sigma_{00}=-t^2+2\log\Phi(bt)-2\log P-2\log2-\log q$ on both sides; the coefficient of $x$ is $\sigma_{11}-\sigma_{01}-\sigma_{10}+\sigma_{00}=\frac{\rho t^2}{1+\rho}-\frac12\log(1-\rho^2)-2\log\Phi(bt)+\log P+L(z)$ on both sides (on the left use $-t^2/(1+\rho)+t^2=\rho t^2/(1+\rho)$). Since $e^{\sigma_{00}}=P$, $e^{\sigma_{01}}=e^{\sigma_{10}}=\frac12W_1$ and $e^{\sigma_{11}}=W_2$, the Gibbs variational identity reads
+\[
+\textstyle-\sum_ip_i\log p_i+\sum_ip_i\sigma_i=\log W-\sum_ip_i\log\frac{p_i}{\pi_i},\qquad \pi=(P,\tfrac12W_1,\tfrac12W_1,W_2)/W,
+\]
+and the relative entropy $\sum_ip_i\log(p_i/\pi_i)$ is nonnegative and vanishes only at $p=\pi$. All entries of $\pi$ are positive and $\pi_{01}=\pi_{10}$, so $\alpha=\pi_{01}+\pi_{11}\in(0,1)$, $0<x=\pi_{11}<\alpha$, and $2\alpha-1=\pi_{11}-\pi_{00}<x$.
+\end{proof}
+
+\begin{prop}[Upper bound]\label{prop:upper}
+$\beta_2\le2\log U$, where $U=\sup_{0\le\rho<1,\ t\ge0}m(\rho,t)$.
+\end{prop}
+
+\begin{proof}
+Let $0<\alpha<1$ and $(x,y)\in\Sc_\alpha$. By Lemma~\ref{lem:red}, \eqref{eq:Rplus} and Proposition~\ref{prop:uncross},
+\[
+\Fc_\alpha(x,y)\le\big[c(\alpha,x)-2\alpha\log2+R_+(\alpha,x,x)\big]+\big[c(\alpha,y)-2\alpha\log2+R_+(\alpha,y,y)\big].
+\]
+By Lemma~\ref{lem:t}, the first bracket is
+\[
+\begin{aligned}&\sup_{0\le\rho<1,\ t\ge0}\ \inf_{0\le s<1/(1-\rho)}\big[c(\alpha,x)-2\alpha\log2+G_{\alpha,x}(\rho,t)-J_{\alpha,x}(\rho,s)\big]\\&\qquad\le\sup_{0\le\rho<1,\ t\ge0}\ \inf_s\log W(\rho,t,s)=\log U,\end{aligned}
+\]
+by Lemma~\ref{lem:gibbs}; the same holds for the second. Take the supremum in \eqref{eq:beta2}.
+\end{proof}
+
+\begin{lemma}[Dependence on $s$]\label{lem:s}
+Fix $(\rho,t)$. (a) $s\mapsto\log W(\rho,t,s)$ is convex on $[0,1/(1-\rho))$, and $\partial_zW$ has the sign of $\partial_s\log W$. (b) $\partial_s\log W(\rho,t,s)=-\partial_\sigma J_{\alpha,x}(\rho,\sigma)|_{\sigma=s}$, where $(\alpha,x)$ are the Gibbs masses of Lemma~\ref{lem:gibbs} at $s$, held fixed in the differentiation.
+\end{lemma}
+
+\begin{proof}
+(a) $\log W$ is the log-sum-exp of $\log P$, which does not depend on $s$, of $\log W_1=\text{const}-\frac12\log(1+s\rho)$, and of $\log W_2=\text{const}-\log(1+s\rho)+L(s/(1+s\rho))$. The second is convex in $s$. The third is $\Pc_\cap(s,-\frac{s\rho}2,-\frac{s\rho}2)$ (Atashbar, 2026, Remark~21), a cumulant generating function along a line, hence convex. The log-sum-exp function is convex and nondecreasing in each argument, so $\log W$ is convex in $s$. Since $ds/dz=q^2>0$ and $W>0$, $\partial_zW$ has the sign of $\partial_s\log W$. (b) $\partial_s\log W=\sum_i\pi_i\,\partial_s\sigma_i$ with $\pi$ the Gibbs masses, and by the identity in the proof of Lemma~\ref{lem:gibbs}, $\sum_ip_i\,\partial_s\sigma_i=-\partial_sJ_{\alpha,x}(\rho,s)$ for every fixed $p$.
+\end{proof}
+
+\subsection{Tails and the exterior cover}
+
+\begin{lemma}[Tails]\label{lem:tails}
+Let $\rho\in[0,1)$ and $t\ge0$. If $t\ge3$, then $m(\rho,t)\le1+1.5e^{-9/2}<1.016664$. If $\rho\ge0.98$, then $m(\rho,t)\le\Phi(t)+0.7e^{-t^2/2}<1.310703$.
+\end{lemma}
+
+\begin{proof}
+Take the trial value $z=\rho$, so $q=1/(1-\rho^2)$. Then $W_1=\sqrt{1-\rho^2}\,e^{-t^2/2}\Phi(bt)$ and, since $e^{L(\rho)}=2\arccos(-\rho)/(\pi\sqrt{1-\rho^2})$, $W_2=\arccos(-\rho)\,e^{-t^2/(1+\rho)}/(2\pi)\le\frac12e^{-t^2/2}$. If $t\ge3$: $P\le1$, $W_1\le e^{-9/2}$ and $W_2\le\frac12e^{-9/2}$, and $1.5e^{-9/2}=0.0166635\ldots$. If $\rho\ge0.98$: $P\le\Phi(t)$ and $\sqrt{1-\rho^2}\le0.199$, so $W\le\Phi(t)+0.7e^{-t^2/2}=:f(t)$. Since $f'(t)=e^{-t^2/2}\big(1/\sqrt{2\pi}-0.7t\big)$, $f$ is largest at $t_1=1/(0.7\sqrt{2\pi})=0.56993\ldots$, where $f(t_1)=1.3107021\ldots$. Program \texttt{global\_lower\_bound\_and\_tails.js} encloses both constants in interval arithmetic: $1+1.5e^{-9/2}\le1.0166635$ and $f(t_1)\le1.3107022$ (it evaluates $f$ on an interval containing $t_1$).
+\end{proof}
+
+The rest of the region, $[0,0.98]\times[0,3]$, is handled by a computer-assisted cover.
+
+\lead{The interval arithmetic.} All deciding steps of the programs \texttt{global\_*.js} use intervals with endpoints that are integers times $10^{-18}$, every operation rounded outward (Moore et~al., 2009); a division by an interval that contains $0$ stops the program. The elementary functions are evaluated by series with the following truncation remainders on the argument ranges that occur. $\exp$: 24 terms on $[-1,1]$, remainder at most $2/25!<2\times10^{-25}$, with $e^a=(e^{a/2})^2$ for $|a|>1$. $\Phi$: 40 terms of the alternating series of $\int_0^ae^{-v^2/2}dv$ (degree 79 in $a$) for $|a|\le3.01$, remainder below the first omitted term, $<10^{-23}$. $\arcsin$: 90 terms at $|z|\le0.7072$, remainder $<10^{-30}$; $\arccos(-z)=\frac\pi2+\arcsin z$ is computed as $\frac\pi2+\frac\pi2-2\arcsin\sqrt{(1-z)/2}$. $\sin$ and $\cos$: 18 further terms for arguments at most $1.3711$, remainder $<10^{-38}$. $\log$ (used only in the lower-bound program): $2\,\mathrm{artanh}\,u$ with $90$ terms and $|u|\le3/4$, remainder $<10^{-24}$. The number $\pi$ is the hard-coded enclosure $[3.141592653589793238,\,3.141592653589793239]$. A margin of $10^{-16}$ is added to every elementary function value and covers each remainder.
+
+\lead{The value $\Phi_2$.} By Plackett's identity and the substitution $\rho=\sin\chi$,
+\[
+P=\Phi(t)^2+\frac1{2\pi}\int_0^{\arcsin\rho}\exp\Big(-\frac{t^2}{1+\sin\chi}\Big)d\chi .
+\]
+The program splits $[0,\arcsin\rho]$ into $12$ sections of half-width $h=\arcsin(\rho)/24\le\arcsin(0.98)/24<0.0572$, expands the integrand about each section centre $\chi_i$ to degree $14$ by power-series recurrences for $1/(1+\sin)$ and $\exp$, and integrates the even terms exactly. On the complex disk $|\zeta-\chi_i|\le\frac14$, $|\sin\zeta-\sin\chi_i|\le\frac14\cosh\frac14<0.26$, so $\operatorname{Re}(1+\sin\zeta)>0.74$, the real part of $t^2/(1+\sin\zeta)$ is nonnegative, and the integrand has modulus at most $1$. By Cauchy's estimate the $j$-th Taylor coefficient is at most $4^j$, so the omitted part of each section is at most $2h(4h)^{15}/(1-4h)$, and of the whole integral at most $\arcsin(\rho)\,(4h)^{15}/(1-4h)$; the program adds this. Only $h<\frac14$ is needed. $\Phi_2$ is evaluated only at box centres, that is, at point values of $\rho$ and $t$, so these hypotheses are needed only for real arguments. The derivatives used below need no quadrature: $\partial_\rho P=e^{-t^2/(1+\rho)}/(2\pi\sqrt{1-\rho^2})$ and $\partial_tP=2\varphi(t)\Phi(bt)$.
+
+\lead{The cover.} Program \texttt{global\_exterior\_cover.js} starts from $14\times12=168$ closed boxes of width $0.07$ in $\rho$ and $0.25$ in $t$ that tile $[0,0.98]\times[0,3]$, and bisects boxes as needed. A box that lies wholly in the closed rectangle $\Rc=[0.280,0.288]\times[0.764,0.772]$ is set aside. On every other box a trial value $z\in\{0,10^{-6},\dots,0.99999\}$ is chosen in floating point (this choice decides nothing: every $z$ gives an upper bound for $m$), and the program bounds, for that fixed $z$,
+\[
+W(\rho,t,z)\le W(\rho_c,t_c,z)+\sup_{\text{box}}|\partial_\rho W|\cdot h_\rho+\sup_{\text{box}}|\partial_tW|\cdot h_t,
+\]
+where $(\rho_c,t_c)$ is the centre and $h_\rho,h_t$ the half-widths. This is the mean value theorem on the segment from the centre, which lies in the box. The partial derivatives are evaluated in interval arithmetic over the whole box from the explicit formulas
+\[
+\partial_\rho W=\partial_\rho P-\frac{zW_1}{2(1-z\rho)}-\frac{t\,b\,\varphi(bt)\,e^{-t^2/2}\sqrt{1-z\rho}}{1-\rho^2}+W_2\Big(\frac{t^2}{(1+\rho)^2}-\frac z{1-z\rho}+\frac\rho{1-\rho^2}\Big),
+\]
+\[
+\partial_tW=\partial_tP+b\,\varphi(bt)\,e^{-t^2/2}\sqrt{1-z\rho}-tW_1-\frac{2tW_2}{1+\rho}.
+\]
+A box is accepted when the bound is below the lower end $1.330811624372933048$ of an interval enclosure of $\exp(0.571578/2)$; otherwise it is bisected. The outcome: $1{,}184$ boxes tested, $662$ accepted, $14$ set aside in $\Rc$, none unresolved, and the largest accepted bound is $1.330811603803085997$. The accepted boxes and the $14$ boxes in $\Rc$ together tile $[0,0.98]\times[0,3]$.
+
+A second interval program, \texttt{exterior\_cover\_second.py}, written in Python with the interval type of mpmath, covers the same region by a different route: it evaluates $\Phi_2$ at box centres by Owen's $T$ function (Owen, 1956), $P=\Phi(t)-2T(t,b)$, with its own series for $\Phi$ and $\arctan$ and explicit remainders, chooses trial values $z\in\frac1{4000}\mathbb Z$, and cuts boxes exactly along the edges of $\Rc$. It accepts $377$ boxes, leaves none unresolved, and its largest accepted bound is $1.330811607615686$. The two covers agree.
+
+\begin{prop}[Exterior]\label{prop:ext}
+For every $(\rho,t)\in[0,1)\times[0,\infty)$ outside $\Rc$, $m(\rho,t)<1.330811603803086<1.330811624372933\le\exp(0.571578/2)$.
+\end{prop}
+
+\begin{proof}
+For $\rho\le0.98$ and $t\le3$ this is the cover; the remaining points satisfy $t\ge3$ or $\rho\ge0.98$ and are covered by Lemma~\ref{lem:tails}.
+\end{proof}
+
+\subsection{The witness and the final inequality}
+
+\begin{prop}[Witness region]\label{prop:wit}
+For every $(\rho,t)\in\Rc$: $\partial_zW(\rho,t,0)\le-0.014320$ and $\partial_zW(\rho,t,0.3)\ge0.024915$; for every $z\in[0,0.3]$, $W_2(\rho,t,z)\le0.209617$; and $P\ge\Phi(t)^2\ge0.603125$.
+\end{prop}
+
+\begin{proof}
+Program \texttt{global\_witness\_region.js} evaluates, with $\rho$ and $t$ the whole intervals $[0.280,0.288]$ and $[0.764,0.772]$, the derivative $\partial_zW=-\frac{\rho W_1}{2(1-z\rho)}+W_2\big(L'(z)-\frac\rho{1-z\rho}\big)$, with $L'(z)=(1/\ac(z)+z)/(1-z^2)$ ($P$ does not depend on $z$), at $z=0$ and $z=0.3$; $W_2$ with $z$ the interval $[0,0.3]$; and $\Phi(t)^2$. The enclosures are $\partial_zW(\cdot,0)\le-0.014320422952375360$, $\partial_zW(\cdot,0.3)\ge0.024915466930115117$, $W_2\le0.209616240799761099$ and $\Phi(t)^2\ge0.603125332503861689$. Finally $P\ge\Phi(t)^2$ for $\rho\ge0$ because the integral in the formula for $P$ above is nonnegative.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global}]
+\emph{Step 1: the minimiser in $z$ on $\Rc$.} Fix $(\rho,t)\in\Rc$ and let $s_{0.3}=0.3/(1-0.3\rho)$. By Lemma~\ref{lem:s}(a) and Proposition~\ref{prop:wit}, the convex function $g(s)=\log W(\rho,t,s)$ has $g'(0)<0<g'(s_{0.3})$. So $g$ attains its minimum over $[0,s_{0.3}]$ at an interior point, where $g'=0$, and for $s\ge s_{0.3}$, $g(s)\ge g(s_{0.3})+g'(s_{0.3})(s-s_{0.3})\ge g(s_{0.3})$. Hence $m(\rho,t)=\min_{0\le z\le0.3}W(\rho,t,z)$, and every minimiser has $0<z<0.3$.
+
+\emph{Step 2: a global maximiser in $\Rc$.} By Step~1, $m$ is the minimum over the compact set $[0,0.3]$ of a continuous function on $\Rc\times[0,0.3]$, so $m$ is continuous on $\Rc$. By Proposition~\ref{prop:upper} and the bound $\beta_2\ge0.5715780$ of Atashbar (2026, Theorem~1), $U\ge\exp(\beta_2/2)\ge\exp(0.571578/2)$. By Proposition~\ref{prop:ext}, $m$ is strictly below this value outside $\Rc$. So $U=\max_\Rc m$, and there is $(\hat\rho,\hat t)\in\Rc$ with $m(\hat\rho,\hat t)=U$; it is a global maximiser of $m$ on $[0,1)\times[0,\infty)$.
+
+\emph{Step 3: the Gibbs point.} Let $\hat z\in(0,0.3)$ be a minimiser of $W(\hat\rho,\hat t,\cdot)$ (Step~1), $\hat s=\hat z/(1-\hat z\hat\rho)$, so $0<\hat s<1/(1-\hat\rho)$, and let $(\hat\alpha,\hat x)$ be the Gibbs masses of Lemma~\ref{lem:gibbs} at $(\hat\rho,\hat t,\hat s)$: $\hat x=W_2/W$ and $\hat\alpha=(W_2+\frac12W_1)/W$. Then $0<\hat x<\hat\alpha$ because $W_1,W_2>0$, and $\hat\alpha<\frac12$ because $2W_2+W_1<P+W_1+W_2$ is $W_2<P$, which holds by Proposition~\ref{prop:wit} ($W_2\le0.209617<0.603125\le P$).
+
+\emph{Step 4: stationarity.} $\hat s$ is an interior minimiser of $\log W(\hat\rho,\hat t,\cdot)$, so by Lemma~\ref{lem:s}(b), $\partial_sJ_{\hat\alpha,\hat x}(\hat\rho,s)=0$ at $s=\hat s$.
+
+\emph{Step 5: the chain.} By Lemma~\ref{lem:gibbs} (the equality case) and Lemma~\ref{lem:tilt}(b), applied with $0<\hat x<\hat\alpha<\frac12$, $\hat t>0$ and the stationary point $\hat s$,
+\[
+2\log U=2\log W(\hat\rho,\hat t,\hat s)=2\big[c(\hat\alpha,\hat x)-2\hat\alpha\log2+G_{\hat\alpha,\hat x}(\hat\rho,\hat t)-J_{\hat\alpha,\hat x}(\hat\rho,\hat s)\big]
+\]
+is the objective of the symmetric tilt problem at the point $(\hat\alpha,\hat x,\hat t,\hat s,\hat s\hat\rho,1+\hat s\hat\rho)$. With Proposition~\ref{prop:upper} and Lemma~\ref{lem:tilt}(a),
+\[
+\beta_2\le2\log U\le\bsym\le\beta_2 .
+\]
+So $\beta_2=\bsym$, and the value is attained in the symmetric tilt problem. Lemma~\ref{lem:tilt}(a) also gives $2\log U\le\Fc_{\hat\alpha}(\hat x,\hat x)\le\beta_2$, so $\Fc_{\hat\alpha}(\hat x,\hat x)=\beta_2$: the supremum in \eqref{eq:beta2} is attained at $(\hat\alpha,\hat x,\hat x)$, with $0<\hat x<\hat\alpha<\frac12$.
+\end{proof}
+
+At a global maximiser $(\hat\rho,\hat t)$ of the reduced profile, then, the original objective at the Gibbs masses is at least $2\log\min_zW(\hat\rho,\hat t,z)=2\log U$, which is at least $\beta_2$. The program \texttt{global\_lower\_bound\_and\_tails.js} also evaluates the objective at $\alpha=0.3275115$, $x=y=0.1312141$, $\rho=0.283805135$, $t=0.767949123$, with the multiplier bracketed in $(0.154,0.155)$ and Lemma~\ref{lem:lam}(c,d), and finds the lower bound $0.571578008273657870$. This repeats the certified value $0.5715780$ of Atashbar (2026, Theorem~1) and is not needed for the proof.
+
+\section{Proof of Theorem~\ref{thm:local}}\label{sec:local}
+
+Two further lemmas are needed for the local result.
+
+\begin{lemma}[Correlations near one]\label{lem:tail}
+If $0.999\le\rho<1$ and $(x,y)\in\Sc_\alpha$, then $\sup_t[G(\rho,t)-\Lambda(\rho)]\le-6\big(\alpha-\frac{x+y}2\big)+0.7(\alpha+y)$.
+\end{lemma}
+
+\begin{proof}
+Dropping the nonpositive logarithms and the nonpositive quadratic part, $G(\rho,t)\le-\frac x2\log(1-\rho^2)\le-\frac x2\log(1-\rho)$. Take $s=1/(2(1-\rho))$ in Lemma~\ref{lem:lam}(b). Then $1-z=1/(2q)$, and $\ac(z)\le\pi/\sqrt{1-z^2}\le\pi/\sqrt{1-z}$ gives $J\ge(\alpha-\frac y2)\log q-\frac32y\log2$. With $q\ge s\rho=\rho/(2(1-\rho))$,
+\[
+G-\Lambda\le\big(\alpha-\tfrac{x+y}2\big)\log(1-\rho)+\big(\alpha-\tfrac y2\big)(\log2-\log\rho)+\tfrac32y\log2 .
+\]
+For $\rho\ge0.999$, $\log(1-\rho)\le-6.9$ and $\alpha\ge\frac{x+y}2$; since $\log2\le\log2-\log\rho\le0.6942$, the right side is at most $-6(\alpha-\frac{x+y}2)+0.6942\alpha+(\frac32-\frac12)y\log2\le-6(\alpha-\frac{x+y}2)+0.7(\alpha+y)$.
+\end{proof}
+
+\begin{lemma}[Midpoint rule]\label{lem:mid}
+Let $D(\rho)=e^{-t^2/(1+\rho)}/(2\pi\sqrt{1-\rho^2})$, so that $\partial_\rho\Phi_2(t,t;\rho)=D(\rho)$ (Plackett, 1954). For $0\le t\le0.8$ and $0\le\rho\le0.3$, $|D''(\rho)|<0.6$. Hence the midpoint rule with $1024$ steps on $[0,r]$, $r\le0.3$, has error at most $0.6\,r^3/(24\cdot1024^2)<2\times10^{-9}$.
+\end{lemma}
+
+\begin{proof}
+$D''=D\,(g^2+g')$ with $g=t^2/(1+\rho)^2+\rho/(1-\rho^2)$ and $g'=-2t^2/(1+\rho)^3+(1+\rho^2)/(1-\rho^2)^2$. On the stated range $D\le0.167$, $0\le g\le0.97$, $|g'|\le1.4$.
+\end{proof}
+
+\lead{The interval arithmetic of the local programs.} The programs \texttt{local\_*.js} use the same number format and outward rounding as in Section~\ref{sec:global}. On the argument ranges used, the truncation remainders are as follows. $\exp$: 24 terms on $[-1,1]$, remainder at most $2/25!<10^{-24}$. $\log$: $2\,\mathrm{artanh}\,u$ with 90 terms and $|u|\le3/4$, remainder at most $2|u|^{181}/(181(1-u^2))<10^{-24}$. $\Phi$: 20 terms of the alternating Taylor series of $\int_0^a e^{-v^2/2}dv$ with $|a|\le0.8$, remainder below the first omitted term, $<10^{-29}$. $\arcsin$: 25 terms at $|z|\le0.21$ or 90 terms at $|z|\le0.71$, remainder $<10^{-26}$. Each is covered by a margin of $10^{-16}$. The programs stop with an error if a test fails or an argument of $\exp$ or $\log$ leaves its range. Floating point is used in one place only, to choose the trial multiplier $s$ in the far cover; any admissible $s$ gives a valid bound by Lemma~\ref{lem:lam}(b). Write $R_\rho(\alpha,x,y)=\sup_t[G(\rho,t)-\Lambda(\rho)]$ for the inner profile, so that $R=\sup_\rho R_\rho$.
+
+\begin{prop}[The inner problem]\label{prop:inner}
+For every $(\alpha,x,y)\in C$ the supremum $R(\alpha,x,y)$ is attained at a unique point $(\rho^*,t^*)$, with $0.283<\rho^*<0.285$ and $0.7677<t^*<0.7682$. The multiplier of Lemma~\ref{lem:lam}(d) satisfies $0.148<s^*(\rho^*)<0.163$, and the Hessian of $(\rho,t,s)\mapsto G(\rho,t)-J(\rho,s)$ there is nonsingular, negative definite in $(\rho,t)$ after elimination of $s$. The same holds with $(x,y)$ exchanged, since $C$ is symmetric.
+\end{prop}
+
+\begin{proof}
+\emph{A reference value.} At $\rho_1=0.283805128$, $t_1=0.767949$, $s_1=0.154544$, Lemma~\ref{lem:lam}(c,d) gives $\Lambda(\rho_1)\le J(\rho_1,s_1)+|\partial_sJ(\rho_1,s_1)|\,|s^*-s_1|$, and $|s^*-s_1|<2$ by the bracket of the window step below. So $R\ge R_{\rho_1}\ge G(\rho_1,t_1)-J(\rho_1,s_1)-2|\partial_sJ(\rho_1,s_1)|$. This lower bound is $-0.519445695119794251$ uniformly on the cube of half-width $5\times10^{-5}$ (program \texttt{local\_low\_correlation.js}), and $H=-0.519182030489228577$ uniformly on $C$ (program \texttt{local\_far\_correlation.js}).
+
+\emph{Low correlations, $0\le\rho\le0.255193$.} The cutoff is the largest value of $\rho_0=2y/(\pi\alpha)$ on the larger cube; only $\Lambda\ge0$ is used here. Lemma~\ref{lem:t} at $t_0=0.77$, with $\Phi_2$ enclosed by a rectangle rule from $\Phi(t_0)^2$ and the monotonicity of $\Phi_2$ in $\rho$, bounds $\sup_tG$ on $1024$ cells by $-0.519610001827926493$, below the reference value by $1.643\times10^{-4}$, uniformly on the cube of half-width $5\times10^{-5}$.
+
+\emph{Far correlations, $0.255\le\rho\le0.2765$ and $0.2915\le\rho\le0.999$.} The program divides $[0,0.999]$ into $19{,}980$ cells of width $5\times10^{-5}$ and, on each cell in these two ranges, bounds $R_\rho$ above by Lemma~\ref{lem:t} at $t_0=0.77$ and Lemma~\ref{lem:lam}(b) with a trial $s$. Every cell of these two ranges gives a bound below $H$. The $94$ cells where the bound is not below $H$ all lie in $[0.2768,0.2915]$.
+
+\emph{Correlations near one, $\rho\ge0.999$.} By Lemma~\ref{lem:tail}, $R_\rho$ is at most $-6(\alpha-\frac{x+y}2)+0.7(\alpha+y)$, about $-0.857$ on $C$; the program checks that this is below $H$ on $C$.
+
+\emph{The window, $0.2765\le\rho\le0.2915$} (program \texttt{local\_window.js}, cube of half-width $5\times10^{-5}$). On each of $150$ cells of width $10^{-4}$, $\partial_tG$ changes sign from positive to negative on $[0.765,0.771]$ and $\partial_sJ$ from positive to negative on $[0.11,0.21]$, where $\partial_s^2J<0$. So $t^*(\rho)$ and $s^*(\rho)$ lie there, and by Lemmas~\ref{lem:lam} and \ref{lem:t} they are the global maximisers. After elimination of $s$ by a Schur complement, the $(\rho,t)$ Hessian has diagonal entries in $[-1.6403,-1.4177]$ and $[-1.0656,-1.0408]$, off-diagonal entry in $[-0.0927,-0.0777]$ and determinant in $[1.4670,1.7417]$. By the Gershgorin theorem (Gershgorin, 1931) its eigenvalues are at most $-0.948$. So $\rho\mapsto R_\rho$ is strictly concave on the window. By the envelope theorem its derivative is $\partial_\rho G(\rho,t^*)-\partial_\rho J(\rho,s^*)$; it lies in $[0.00302,0.00893]$ at $\rho=0.28$ and in $[-0.01258,-0.00629]$ at $\rho=0.29$.
+
+Together, $R_\rho$ is below the reference value outside the window and attains its maximum over the window at a unique point of $(0.28,0.29)$. So the global maximiser is unique and lies there. Program \texttt{local\_outer\_hessian.js} repeats the bracket tests on $[0.283,0.285]$, with $t^*\in[0.7677,0.7682]$, $s^*\in[0.148,0.163]$, and profile derivative in $[0.000983,0.001484]$ at $0.283$ and in $[-0.002066,-0.001564]$ at $0.285$.
+\end{proof}
+
+\lead{The outer Hessian.} Let $\tilde R(\alpha,x,y)=\max_{0.2765\le\rho\le0.2915}R_\rho(\alpha,x,y)$. By the window step, which holds on the cube of half-width $5\times10^{-5}$, and the implicit function theorem, $\tilde R$ is twice continuously differentiable on the open cube of half-width $5\times10^{-5}$, and by Proposition~\ref{prop:inner} $R=\tilde R$ on $C$. We write $\nabla^2R$ for $\nabla^2\tilde R$ on $C$. Its Hessian is the Schur complement of the inner block in the $6\times6$ Hessian of $G(\rho,t)-J(\rho,s)$ in $(\rho,t,s,\alpha,x,y)$, evaluated at the inner optimum. Program \texttt{local\_outer\_hessian.js} computes this $6\times6$ Hessian by second-order automatic differentiation in interval arithmetic on $20\times15$ boxes covering $\rho\in[0.283,0.285]$, $s\in[0.148,0.163]$, with $t\in[0.7677,0.7682]$ and $(\alpha,x,y)\in C$. It eliminates $s$, $t$ and $\rho$ in turn; every pivot has a fixed sign on every box. It adds the Hessian of the second factor $R(\alpha,y,x)$, obtained by exchanging the $x$ and $y$ rows and columns, and the Hessian of the entropy terms. The resulting enclosure of $\nabla^2\Fc$ on $C$ has diagonal entries in $[-24.045749,-23.465085]$ for $\alpha$ and $[-18.425473,-17.614975]$ for $x$ and $y$, off-diagonal entries in $[9.191237,9.756061]$ between $\alpha$ and either overlap, and in $[6.035342,6.400141]$ between $x$ and $y$. The Gershgorin rows give $\nabla^2\Fc\preceq-1.45877\,I$ on $C$. This bound covers all directions, the direction $(0,1,-1)$ that breaks the symmetry included.
+
+\lead{The gradient at the centre.} By the envelope theorem the gradient of $R$ is the gradient of $G-J$ in $(\alpha,x,y)$ at the inner optimum. Program \texttt{local\_outer\_gradient.js} evaluates $\Phi_2$ by the midpoint rule with the error bound of Lemma~\ref{lem:mid}. At $\rho=0.283805135$, $t=0.767949123$, with $s$ bracketed within $2\times10^{-8}$, the inner gradient has $1$-norm below $1.52\times10^{-8}$. By the bound $-0.948$ of the window step, the exact inner optimum lies within $1.52\times10^{-8}/0.948<4\times10^{-8}$ in $(\rho,t)$, and $s^*$ is bracketed within $3.5\times10^{-7}$ on that box. On this box (since $x=y$ at $X_c$, the two factors have the same inner optimum there) the program encloses $\partial_\alpha\Fc(X_c)$ in $[-1.04651,0.46637]\times10^{-6}$ and $\partial_x\Fc(X_c)=\partial_y\Fc(X_c)$ in $[-0.47639,0.47687]\times10^{-6}$. So $\|\nabla\Fc(X_c)\|_1<1.04651\times10^{-6}+2\times0.47687\times10^{-6}<2.0003\times10^{-6}$; the program tests the weaker bound $3.6\times10^{-6}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+Let $\mathbb B$ be the closed Euclidean ball of radius $h$ around $X_c$, so $\mathbb B\subset C$. For a unit vector $u$, $\frac{d}{dr}\Fc(X_c+ru)|_{r=h}=\nabla\Fc(X_c)\cdot u+\int_0^hu^\top\nabla^2\Fc(X_c+ru)u\,dr\le2.0003\times10^{-6}-1.45877h<0$, since $1.45877h>3.64\times10^{-6}$. So the maximum of $\Fc$ over $\mathbb B$ is attained at an interior point, which is a stationary point. Since $\Fc$ is strongly concave on $C$ with modulus $1.45877$, this point lies within $\|\nabla\Fc(X_c)\|_2/1.45877<1.38\times10^{-6}$ of $X_c$. A strictly concave function on the convex set $C$ has at most one stationary point there, and it is the maximiser over $C$. Finally $\Fc(\alpha,x,y)=\Fc(\alpha,y,x)$ and $C$ is invariant under $x\leftrightarrow y$, so the image of the unique stationary point is again a stationary point in $C$, and the two coincide: $x=y$.
+\end{proof}
+
+\section{How the two results fit}\label{sec:fit}
+
+The two proofs share Lemmas~\ref{lem:red}, \ref{lem:t} and~\ref{lem:lam}. Theorem~\ref{thm:global} uses them with the lower bound $\Lambda\ge J_+$ (an upper bound for $\Fc$) on the whole range of correlations, then the uncrossing and the Gibbs step, and needs the original objective only at one point, the Gibbs point of a maximiser of the reduced profile $m$. Theorem~\ref{thm:local} works with the original objective on the cube $C$ and controls its first and second derivatives there.
+
+The two results are consistent: the inner optimum of Proposition~\ref{prop:inner}, $0.283<\rho^*<0.285$ and $0.7677<t^*<0.7682$, lies inside $\Rc$, and the multiplier $0.148<s^*<0.163$ corresponds to $z^*=s^*/(1+s^*\rho^*)\in(0,0.3)$. But they do not combine into a uniqueness statement. Theorem~\ref{thm:global} shows that a global maximiser $(\hat\rho,\hat t)$ of $m$ exists in $\Rc$ and that its Gibbs point $(\hat\alpha,\hat x,\hat x)$ attains $\beta_2$; it does not show that $m$ has only one maximiser, and it does not locate $(\hat\alpha,\hat x)$ beyond what the Gibbs masses on $\Rc\times(0,0.3)$ allow; nothing proved here places that set in $C$. Theorem~\ref{thm:local} gives a unique strict maximiser of $\Fc$ within $C$, but says nothing outside $C$; in particular it does not show that its value is $\beta_2$. A proof of uniqueness would need, for example, strict concavity of $\log m$ on $\Rc$ together with a proof that the resulting Gibbs point lies in $C$.
+
+\section{How this work was carried out}\label{sec:ai}
+
+{\sloppy The modeling work in this note was carried out by the author with the use of two AI systems, Astra 6.2 (OpenAI) and Claude Fable 5.2 (Anthropic), under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} \emph{Taken from the earlier paper:} Theorem~14 of Atashbar (2026), that is, the existence of $\beta_2$ and the representation \eqref{eq:beta2}; the definitions of $\Fc_\alpha$ and of the symmetric tilt problem; the closed form of the cumulant function (Remark~21 there); and the lower bound $\beta_2\ge0.5715780$ (Theorem~1 there). \emph{Proved in the text:} Lemmas~\ref{lem:red} to~\ref{lem:s}, Propositions~\ref{prop:uncross} and~\ref{prop:upper}, the tail bounds of Lemma~\ref{lem:tails} as inequalities between explicit constants, the deduction of Theorem~\ref{thm:global} from Propositions~\ref{prop:ext} and~\ref{prop:wit}, Lemmas~\ref{lem:tail} and~\ref{lem:mid}, and the deductions in Section~\ref{sec:local}. \emph{Proved with computer assistance:} the exterior cover (Proposition~\ref{prop:ext}, with a second cover, by a different method, that agrees), the inequalities on $\Rc$ of Proposition~\ref{prop:wit}, the decimal values of the two tail constants, and the numerical inequalities in Section~\ref{sec:local} (Proposition~\ref{prop:inner}, the Hessian enclosure and the gradient enclosure), by the programs of Table~1. The Gershgorin margins $-0.948$ and $-1.45877$ are obtained by hand from the printed enclosures. The program \texttt{global\_lower\_bound\_and\_tails.js} also repeats the value $0.5715780$ of the earlier paper; this is not needed.
+
+\textbf{Limits:} Theorem~\ref{thm:global} is an equality of values, $\beta_2=\bsym$, proved given Theorem~14 of Atashbar (2026), which is not reproved here. A global maximiser of the reduced profile $m$ lies in $\Rc=[0.280,0.288]\times[0.764,0.772]$, and its Gibbs point attains the supremum in \eqref{eq:beta2} with $x=y$; but uniqueness of the global maximiser, of $m$ or of $\Fc$, is not proved. Theorem~\ref{thm:local} is local: it holds on a cube of half-width $2.5\times10^{-6}$; the low-correlation step and the window step hold on the larger cube of half-width $5\times10^{-5}$, but the far-correlation step, the Hessian bound and the gradient bound are proved only on $C$. The inner optima of the points of $C$ fill only the small box $(0.283,0.285)\times(0.7677,0.7682)$ of $\Rc$, so the two theorems together do not give uniqueness either. The computer-assisted steps are interval computations by the named programs, not formal proofs. The programs use fixed-point numbers with eighteen decimal digits and series whose truncation remainders are bounded in the text, not by the programs; the ranges of the arguments of $\Phi$, $\arcsin$, $\sin$ and $\cos$ follow from the box limits and are not tested. The second cover relies on the directed rounding of the interval type of mpmath.
+
+{\sloppy\textbf{Programs and saved outputs:} The programs and their saved outputs are at \url{https://github.com/tatashbar/second-moment-exponent-random-games}. The interval programs \texttt{global\_*.js} and \texttt{local\_*.js} are written in JavaScript, use only integer (BigInt) arithmetic and no packages, and run with Node.js; \texttt{exterior\_cover\_second.py} uses Python with mpmath. A short script, \texttt{check\_global\_outputs.py}, tests the saved outputs of the three global programs against the inequalities used in Section~\ref{sec:global}. Table~1 gives the run times on one core of a desktop computer.\par}
+
+\begin{table}[ht]
+\centering
+\tagline{Table 1. Programs}
+\small
+\begin{tabularx}{\linewidth}{@{}L{.37\linewidth}Yr@{}}
+\toprule
+Program & What it checks & Time\\ \midrule
+\texttt{global\_exterior\_cover.js} & cover of $[0,0.98]\times[0,3]$ outside $\Rc$ (Proposition~\ref{prop:ext}) & 22 s\\
+\texttt{exterior\_cover\_second.py} & the same cover by a different method, with Owen's $T$ & 21 s\\
+\texttt{global\_witness\_region.js} & signs of $\partial_zW$ at $z=0$ and $z=0.3$, $W_2<P$ on $\Rc$ (Proposition~\ref{prop:wit}) & 1 s\\
+\texttt{global\_lower\_bound\_and\_tails.js} & the two tail constants (Lemma~\ref{lem:tails}); the value $0.5715780$ (not needed) & 1 s\\
+\texttt{check\_global\_outputs.py} & tests the saved outputs of the three global programs & $<1$ s\\
+\texttt{local\_low\_correlation.js} & low correlations and the first reference value (half-width $5\times10^{-5}$) & 3 s\\
+\texttt{local\_far\_correlation.js} & far correlations, the tail inequality, reference value $H$ (on $C$) & 71 s\\
+\texttt{local\_window.js} & brackets, concavity and end slopes on the window (half-width $5\times10^{-5}$) & 37 s\\
+\texttt{local\_outer\_hessian.js} & narrow brackets; enclosure of $\nabla^2\Fc$ on $C$ & 9 s\\
+\texttt{local\_outer\_gradient.js} & inner residual; enclosure of $\nabla\Fc(X_c)$ & 1 s\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem[Atashbar(2026)]{Atashbar2026}
+Tohid Atashbar.
+\newblock The typical random game has fewer {N}ash equilibria than the average.
+\newblock Version 1.1, 12 December 2026. Not yet peer reviewed.
+\newblock \doi{10.5281/zenodo.25112191}.
+
+\bibitem[Berg(2000)]{Berg2000}
+Johannes Berg.
+\newblock Statistical mechanics of random two-player games.
+\newblock \emph{Physical Review E}, 61\penalty0 (3):\penalty0 2327--2339, 2000.
+\newblock \doi{10.1103/PhysRevE.61.2327}.
+
+\bibitem[Gershgorin(1931)]{Gershgorin1931}
+Semyon Gershgorin.
+\newblock {\"U}ber die {A}bgrenzung der {E}igenwerte einer {M}atrix.
+\newblock \emph{Izvestiya Akademii Nauk SSSR, Otdelenie Matematicheskikh i Estestvennykh Nauk}, 6:\penalty0 749--754, 1931.
+
+\bibitem[McLennan and Berg(2005)]{McLennanBerg2005}
+Andrew McLennan and Johannes Berg.
+\newblock Asymptotic expected number of {N}ash equilibria of two-player normal form games.
+\newblock \emph{Games and Economic Behavior}, 51\penalty0 (2):\penalty0 264--295, 2005.
+
+\bibitem[Milgrom and Shannon(1994)]{MilgromShannon1994}
+Paul Milgrom and Chris Shannon.
+\newblock Monotone comparative statics.
+\newblock \emph{Econometrica}, 62\penalty0 (1):\penalty0 157--180, 1994.
+\newblock \doi{10.2307/2951479}.
+
+\bibitem[Moore et~al.(2009)]{Moore2009}
+Ramon~E. Moore, R.~Baker Kearfott, and Michael~J. Cloud.
+\newblock \emph{Introduction to Interval Analysis}.
+\newblock SIAM, Philadelphia, 2009.
+
+\bibitem[Owen(1956)]{Owen1956}
+Donald~B. Owen.
+\newblock Tables for computing bivariate normal probabilities.
+\newblock \emph{Annals of Mathematical Statistics}, 27\penalty0 (4):\penalty0 1075--1090, 1956.
+
+\bibitem[Plackett(1954)]{Plackett1954}
+Robin~L. Plackett.
+\newblock A reduction formula for normal multivariate integrals.
+\newblock \emph{Biometrika}, 41\penalty0 (3/4):\penalty0 351--360, 1954.
+
+\bibitem[Pr\'ekopa(1973)]{Prekopa1973}
+Andr\'as Pr\'ekopa.
+\newblock On logarithmic concave measures and functions.
+\newblock \emph{Acta Scientiarum Mathematicarum (Szeged)}, 34:\penalty0 335--343, 1973.
+
+\bibitem[Topkis(1978)]{Topkis1978}
+Donald~M. Topkis.
+\newblock Minimizing a submodular function on a lattice.
+\newblock \emph{Operations Research}, 26\penalty0 (2):\penalty0 305--321, 1978.
+\newblock \doi{10.1287/opre.26.2.305}.
+
+\end{thebibliography}
+
+\end{document}

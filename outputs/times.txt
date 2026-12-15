@@ -1,0 +1,10 @@
+global_exterior_cover.js exit=0 seconds=22.3
+global_witness_region.js exit=0 seconds=0.5
+global_lower_bound_and_tails.js exit=0 seconds=0.8
+local_low_correlation.js exit=0 seconds=3.1
+local_far_correlation.js exit=0 seconds=70.8
+local_window.js exit=0 seconds=36.9
+local_outer_hessian.js exit=0 seconds=8.6
+local_outer_gradient.js exit=0 seconds=1.1
+exterior_cover_second.py exit=0 seconds=20.8
+check_global_outputs.py exit=0
